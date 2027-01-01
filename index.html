@@ -26,14 +26,12 @@ h1{font-size:1.7rem;font-weight:900;color:var(--pink);text-align:center;margin:4
 .q{font-size:1.15rem;font-weight:900;margin:4px 0 0}
 .btn{display:block;width:100%;font-size:1.15rem;font-weight:900;padding:13px;border:0;border-radius:999px;cursor:pointer;background:var(--pink);color:#fff;box-shadow:0 5px 0 #d9466c;margin-top:12px}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d9466c}
-.btn.rec{background:#fff;color:var(--ink);box-shadow:0 5px 0 #e6d6b5;border:3px solid var(--wrong)}
-.btn.rec.on{background:var(--wrong);color:#fff}
 .btn.sub{background:#fff;color:var(--ink);box-shadow:0 5px 0 #e6d6b5}
-.btn:disabled{opacity:.5}
 .status{min-height:1.4em;text-align:center;font-weight:700;color:var(--muted);margin:10px 0 0;font-size:.95rem}
 .fb{margin-top:10px;padding:10px;border-radius:18px;font-weight:700;text-align:center;line-height:1.6}
 .fb.good{background:#d9f7e6;color:#17633d}
 .fb.bad{background:#ffe9e6;color:#9b2b20}
+.fb.wait{background:#eef6ff;color:#1d5f94}
 .heard{font-size:1rem;color:var(--muted);margin:6px 0 0;text-align:center}
 .heard b{color:var(--ink);font-size:1.15rem}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -58,7 +56,7 @@ const app = document.getElementById("app");
 const TOTAL_Y = 10;
 const TOTAL_C = 5;
 
-/* ---------- Reading quiz data (items the recognizer hears, see the test log) ---------- */
+/* POOLS BEGIN */
 const SINGLE = {
   hira: [{"show":"あ","r":"あ","ok":[]},{"show":"え","r":"え","ok":[]},{"show":"か","r":"か","ok":[]},{"show":"き","r":"き","ok":[]},{"show":"ち","r":"ち","ok":[]},{"show":"つ","r":"つ","ok":[]},{"show":"て","r":"て","ok":[]},{"show":"の","r":"の","ok":[]},{"show":"ひ","r":"ひ","ok":[]},{"show":"よ","r":"よ","ok":[]},{"show":"ら","r":"ら","ok":[]},{"show":"で","r":"で","ok":[]},{"show":"び","r":"び","ok":[]}],
   kata: [{"show":"ア","r":"あ","ok":[]},{"show":"エ","r":"え","ok":[]},{"show":"カ","r":"か","ok":[]},{"show":"キ","r":"き","ok":[]},{"show":"チ","r":"ち","ok":[]},{"show":"テ","r":"て","ok":[]},{"show":"ナ","r":"な","ok":[]},{"show":"ネ","r":"ね","ok":[]},{"show":"ヨ","r":"よ","ok":[]},{"show":"リ","r":"り","ok":[]},{"show":"ル","r":"る","ok":[]},{"show":"レ","r":"れ","ok":[]},{"show":"ワ","r":"わ","ok":[]},{"show":"デ","r":"で","ok":[]}]
@@ -67,25 +65,47 @@ const WORDS = {
   hira: [{"show":"ねこ","r":"ねこ","ok":["猫"]},{"show":"いぬ","r":"いぬ","ok":["犬"]},{"show":"さかな","r":"さかな","ok":["魚"]},{"show":"りんご","r":"りんご","ok":["林檎"]},{"show":"かさ","r":"かさ","ok":["傘"]},{"show":"くつ","r":"くつ","ok":["靴"]},{"show":"めがね","r":"めがね","ok":["眼鏡"]},{"show":"たまご","r":"たまご","ok":["卵"]},{"show":"すいか","r":"すいか","ok":["西瓜"]},{"show":"つくえ","r":"つくえ","ok":["机"]},{"show":"てがみ","r":"てがみ","ok":["手紙"]},{"show":"ふね","r":"ふね","ok":["船"]},{"show":"いす","r":"いす","ok":["椅子"]},{"show":"やま","r":"やま","ok":["山"]},{"show":"かわ","r":"かわ","ok":["川"]},{"show":"そら","r":"そら","ok":["空"]},{"show":"はな","r":"はな","ok":["花"]},{"show":"くるま","r":"くるま","ok":["車"]},{"show":"あめ","r":"あめ","ok":["雨"]},{"show":"ゆき","r":"ゆき","ok":["雪"]},{"show":"かぜ","r":"かぜ","ok":["風"]},{"show":"さくら","r":"さくら","ok":["桜"]},{"show":"かみ","r":"かみ","ok":["紙"]},{"show":"ふく","r":"ふく","ok":["服"]},{"show":"てら","r":"てら","ok":["寺"]},{"show":"まど","r":"まど","ok":["窓"]},{"show":"とり","r":"とり","ok":["鳥"]},{"show":"うま","r":"うま","ok":["馬"]},{"show":"さる","r":"さる","ok":["猿"]},{"show":"うさぎ","r":"うさぎ","ok":["兎"]}],
   kata: [{"show":"バス","r":"ばす","ok":[]},{"show":"テレビ","r":"てれび","ok":[]},{"show":"ピアノ","r":"ぴあの","ok":[]},{"show":"コーヒー","r":"こーひー","ok":[]},{"show":"ノート","r":"のーと","ok":[]},{"show":"トマト","r":"とまと","ok":[]},{"show":"ラジオ","r":"らじお","ok":[]},{"show":"ロボット","r":"ろぼっと","ok":[]},{"show":"カメラ","r":"かめら","ok":[]},{"show":"ケーキ","r":"けーき","ok":[]},{"show":"アイス","r":"あいす","ok":[]},{"show":"ドア","r":"どあ","ok":[]},{"show":"ミルク","r":"みるく","ok":[]},{"show":"パン","r":"ぱん","ok":[]},{"show":"チーズ","r":"ちーず","ok":[]},{"show":"ビール","r":"びーる","ok":[]},{"show":"タクシー","r":"たくしー","ok":[]},{"show":"ホテル","r":"ほてる","ok":[]},{"show":"ストーブ","r":"すとーぶ","ok":[]},{"show":"スプーン","r":"すぷーん","ok":[]},{"show":"ナイフ","r":"ないふ","ok":[]},{"show":"ピザ","r":"ぴざ","ok":[]},{"show":"プリン","r":"ぷりん","ok":[]},{"show":"ソファ","r":"そふぁ","ok":[]},{"show":"ギター","r":"ぎたー","ok":[]},{"show":"ドラム","r":"どらむ","ok":[]},{"show":"キャベツ","r":"きゃべつ","ok":[]},{"show":"ハンバーグ","r":"はんばーぐ","ok":[]},{"show":"ミニカー","r":"みにかー","ok":[]},{"show":"ゴリラ","r":"ごりら","ok":[]}]
 };
+/* POOLS END */
 
+/* MATCH BEGIN */
 const norm = (s) => s.replace(/[。、！？!?\s「」『』・ー]/g, "")
   .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
   .replace(/っ$/, "").toLowerCase();
-const isRight = (item, heard) => {
-  const h = norm(heard);
-  if (!h) return false;
-  return [item.r, ...item.ok].some((w) => norm(w) === h);
-};
+// Characters that may stand right before or after a word inside a sentence (は、が、を …).
+const PARTICLES = "はがをにでともやのへねよだかも";
+// A word counts when it is a whole sentence part, or sits between sentence edges and particles,
+// so that アイス does not count for いす. A single character must be the whole sound.
+function matchWord(item, text) {
+  const forms = [item.r, ...item.ok].map(norm).filter(Boolean);
+  const segs = text.split(/[。、！？!?\s「」『』・]/).map(norm).filter(Boolean);
+  const single = [...item.r].length === 1;
+  for (const s of segs) {
+    for (const f of forms) {
+      if (single) { if (s === f) return true; continue; }
+      let i = s.indexOf(f);
+      while (i >= 0) {
+        const j = i + f.length;
+        const leftOk = i === 0 || PARTICLES.includes(s[i - 1]);
+        const rightOk = j === s.length || PARTICLES.includes(s[j]);
+        if (leftOk && rightOk) return true;
+        i = s.indexOf(f, i + 1);
+      }
+    }
+  }
+  return false;
+}
+/* MATCH END */
+
 const MODES = {
-  hira1: { pool: () => SINGLE.hira, kata: false },
-  kata1: { pool: () => SINGLE.kata, kata: true },
-  hira: { pool: () => WORDS.hira, kata: false },
-  kata: { pool: () => WORDS.kata, kata: true },
-  mix: { pool: () => [...WORDS.hira, ...WORDS.kata], kata: null },
+  hira1: { pool: () => SINGLE.hira },
+  kata1: { pool: () => SINGLE.kata },
+  hira: { pool: () => WORDS.hira },
+  kata: { pool: () => WORDS.kata },
+  mix: { pool: () => [...WORDS.hira, ...WORDS.kata] },
 };
 const isKata = (item) => SINGLE.kata.includes(item) || WORDS.kata.includes(item);
 
-/* ---------- Clock quiz helpers (reading of times, judging, drawing) ---------- */
+/* CHELP BEGIN */
 const K = { "〇": 0, "零": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
 const HOUR_KANA = ["じゅうにじ", "いちじ", "にじ", "さんじ", "よじ", "ごじ", "ろくじ", "しちじ", "はちじ", "くじ", "じゅうじ", "じゅういちじ"];
 const ONES = { 1: "いっ", 2: "に", 3: "さん", 4: "よん", 5: "ご", 6: "ろっ", 7: "なな", 8: "はっ", 9: "きゅう" };
@@ -153,68 +173,138 @@ function clockSVG(h, m) {
   s += `<line x1="100" y1="100" x2="100" y2="32" stroke="#ff6b8b" stroke-width="7" stroke-linecap="round" transform="rotate(${m * 6} 100 100)"/>`;
   return s + '<circle cx="100" cy="100" r="8" fill="#3b2a1a"/></svg>';
 }
+/* CHELP END */
 
 const rnd = (n) => Math.floor(Math.random() * n);
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5);
 
+/* ENGINE BEGIN */
+// Listens in segments: a segment starts at speech and ends after `cfg.silence` seconds of quiet.
+// While a segment is open, `partials` recognizes the speech so far every 0.4 s. Each segment also
+// gets 0.7 s of silence before it, which the recognizer hears best. Pure audio logic; no DOM here.
+function createListener(opts) {
+  const { recognize, now, rate = 16000, rms = 0.012, minSpeech = 0.15, maxSeg = 6 } = opts;
+  const cfg = { silence: 0.6, partials: true, hints: () => [] };
+  const PRE = Math.round(rate * 0.7);
+  const cbs = [];
+  let pre = [], preLen = 0, seg = null;
+  const rmsOf = (c) => { let s = 0; for (let i = 0; i < c.length; i++) s += c[i] * c[i]; return Math.sqrt(s / c.length); };
+  const emit = (type, text) => cbs.forEach((f) => f({ type, text, t: now() }));
+  function input(chunks, len) {
+    const out = new Float32Array(PRE * 2 + len);
+    let p = PRE;
+    for (const c of chunks) { out.set(c, p); p += c.length; }
+    return out;
+  }
+  let gap = 0.4; // seconds between partial checks; grows on slow devices
+  function run(final) {
+    const t0 = performance.now();
+    const text = recognize(input(seg.chunks, seg.len), cfg.hints());
+    const took = (performance.now() - t0) / 1000;
+    if (!final) gap = Math.min(2, Math.max(0.4, 2 * took));
+    emit(final ? "final" : "partial", text);
+  }
+  function feed(chunk) {
+    const t = now(), loud = rmsOf(chunk) > rms, dur = chunk.length / rate;
+    if (!seg) {
+      pre.push(chunk); preLen += chunk.length;
+      while (pre.length > 1 && preLen - pre[0].length >= PRE) preLen -= pre.shift().length;
+      if (loud) {
+        seg = { chunks: [...pre], len: preLen, speech: dur, lastSpeech: t, start: t, lastPartial: t };
+        pre = []; preLen = 0;
+      }
+      return;
+    }
+    seg.chunks.push(chunk); seg.len += chunk.length;
+    if (loud) { seg.lastSpeech = t; seg.speech += dur; }
+    const quiet = t - seg.lastSpeech;
+    if (quiet >= cfg.silence || t - seg.start >= maxSeg) {
+      if (seg.speech >= minSpeech) run(true);
+      seg = null;
+      return;
+    }
+    if (cfg.partials && seg.speech >= minSpeech && t - seg.lastPartial >= gap) {
+      seg.lastPartial = t;
+      run(false);
+    }
+  }
+  return {
+    cfg, feed,
+    onEvent(f) { cbs.push(f); },
+    reset() { pre = []; preLen = 0; seg = null; },
+  };
+}
+/* ENGINE END */
+
 /* ---------- Shared: recognizer, microphone, errors ---------- */
-let RECOG = null;
+let RECOG = null, RECOGNIZER = null;
 function getRecognizer() {
-  if (!RECOG) RECOG = load("chibi-asr-v2", { url: "./model/chibi-asr-v2-int8.gguf" });
+  if (!RECOG) RECOG = load("chibi-asr-v2", { url: "./model/chibi-asr-v2-int8.gguf" }).then((r) => (RECOGNIZER = r));
   return RECOG;
 }
 function setStatus(t) { const el = document.getElementById("status"); if (el) el.textContent = t; }
-function preload() {
+function preloadStatus() {
   setStatus("きき取りの じゅんびを しています（すこし まってね）");
   getRecognizer().then(() => setStatus("じゅんび できました。えらんでね"))
     .catch((e) => { RECOG = null; setStatus("きき取りの ファイルを よみこめません: " + (e.message || e)); });
 }
 
-const M = { stream: null, ctx: null, proc: null, src: null, chunks: [], rate: 0 };
-async function startRec() {
-  M.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
-  M.ctx = new (window.AudioContext || window.webkitAudioContext)();
-  M.rate = M.ctx.sampleRate;
-  M.src = M.ctx.createMediaStreamSource(M.stream);
-  M.proc = M.ctx.createScriptProcessor(4096, 1, 1);
-  M.chunks = [];
-  M.proc.onaudioprocess = (e) => M.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
-  M.src.connect(M.proc); M.proc.connect(M.ctx.destination);
+let LISTEN = null, HANDLER = null, MIC = null, HINTS = [], SCREEN = "home";
+function downsample(input, from, to) {
+  if (from === to) return new Float32Array(input);
+  const ratio = from / to, out = new Float32Array(Math.floor(input.length / ratio));
+  for (let i = 0; i < out.length; i++) {
+    const x = i * ratio, j = Math.floor(x), f = x - j;
+    out[i] = input[j] * (1 - f) + (input[j + 1] ?? input[j]) * f;
+  }
+  return out;
 }
-// The recording at 16 kHz with 0.7 s of silence on each side.
-function stopRec() {
-  M.stream.getTracks().forEach((t) => t.stop());
-  M.proc.disconnect(); M.src.disconnect();
-  const all = new Float32Array(M.chunks.reduce((a, c) => a + c.length, 0));
-  let p = 0; for (const c of M.chunks) { all.set(c, p); p += c.length; }
-  M.ctx.close();
-  const ratio = M.rate / 16000, out = new Float32Array(Math.floor(all.length / ratio));
-  for (let i = 0; i < out.length; i++) { const x = i * ratio, j = Math.floor(x), f = x - j; out[i] = all[j] * (1 - f) + (all[j + 1] ?? all[j]) * f; }
-  const pad = new Float32Array(Math.round(16000 * 0.7));
-  const res = new Float32Array(pad.length * 2 + out.length);
-  res.set(pad, 0); res.set(out, pad.length); res.set(pad, pad.length + out.length);
-  return res;
+// Asks for the microphone once (from a click) and keeps listening for the whole visit.
+async function micStart() {
+  if (MIC) return;
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === "suspended") await ctx.resume();
+  const src = ctx.createMediaStreamSource(stream);
+  const proc = ctx.createScriptProcessor(4096, 1, 1);
+  LISTEN = createListener({
+    now: () => performance.now() / 1000,
+    recognize: (samples, hints) => (RECOGNIZER ? RECOGNIZER.recognize(samples, { beam: 1, fillers: false, words: hints, wordScore: 2 }).text : ""),
+  });
+  LISTEN.cfg.hints = () => HINTS;
+  LISTEN.onEvent((ev) => { if (HANDLER) HANDLER(ev); });
+  proc.onaudioprocess = (e) => LISTEN.feed(downsample(e.inputBuffer.getChannelData(0), ctx.sampleRate, 16000));
+  src.connect(proc); proc.connect(ctx.destination);
+  MIC = { stream, ctx, proc, src };
 }
-// Shown when the microphone cannot be used here, such as in a phone app. The link can be copied into Chrome.
+async function ensureMic(where) {
+  try { await micStart(); }
+  catch (e) { micUnavailable(e, where); return false; }
+  try { await getRecognizer(); }
+  catch (e) { setStatus("きき取りの ファイルを よみこめません: " + (e.message || e)); return false; }
+  return true;
+}
+// Shown when the microphone cannot be used here. The link can be copied and opened in Chrome.
 function micUnavailable(e, into) {
   const el = document.getElementById(into) || document.getElementById("status");
   const text = e && e.name === "NotAllowedError"
     ? "マイクが つかえません（きょかされていないか、この がめんでは つかえません）。"
     : "この がめんでは マイクが つかえません。";
-  el.innerHTML = `<div class="notice">${text}<br>Chrome で このページを ひらくと つかえます。</div><button class="btn sub" id="copy">リンクを コピーする</button>`;
+  el.innerHTML = `<div class="notice">${text}<br>Chrome や Safari で このページを ひらくと つかえます。</div><button class="btn sub" id="copy">リンクを コピーする</button>`;
   document.getElementById("copy").onclick = async () => {
-    try { await navigator.clipboard.writeText(location.href); setStatus("リンクを コピーしました。Chrome に はりつけて ひらいてね"); }
+    try { await navigator.clipboard.writeText(location.href); setStatus("リンクを コピーしました。ブラウザに はりつけて ひらいてね"); }
     catch (err) { setStatus("コピーできませんでした。アドレスを てで えらんで コピーしてね"); }
   };
 }
 const LIC = `<p class="lic">きき取り: chibi-runtime・chibi-asr-v2（Apache License 2.0、Simulacra Inc.）</p>`;
 
-/* ---------- Home: choose a quiz ---------- */
+/* ---------- Home: choose a quiz (the click also asks for the microphone) ---------- */
 function home() {
+  SCREEN = "home"; HANDLER = null; HINTS = [];
   app.innerHTML = `
     <h1>よみ・とけい クイズ</h1>
     <section class="card center">
-      <p class="lead">なにで あそぶ？</p>
+      <p class="lead">なにで あそぶ？ えらぶと マイクを つかいます。</p>
       <div class="levels">
         <button class="lvl" id="goY">ひらがな・カタカナ よみクイズ<small>もじ・ことばを こえに だして よむ</small></button>
         <button class="lvl" id="goC">とけいクイズ（声で答える）<small>はりを みて、じこくを こえに だして こたえる</small></button>
@@ -222,18 +312,19 @@ function home() {
       <p class="status" id="status"></p>
       ${LIC}
     </section>`;
-  document.getElementById("goY").onclick = yMenu;
-  document.getElementById("goC").onclick = cMenu;
-  preload();
+  document.getElementById("goY").onclick = async () => { if (await ensureMic("status")) yMenu(); };
+  document.getElementById("goC").onclick = async () => { if (await ensureMic("status")) cMenu(); };
+  preloadStatus();
 }
 
-/* ---------- Reading quiz ---------- */
-const Y = { mode: "mix", list: [], i: 0, score: 0, recording: false };
+/* ---------- Reading quiz: say the word, it is accepted as soon as it is heard ---------- */
+const Y = { mode: "mix", list: [], i: 0, score: 0, cur: null, active: false, timer: null };
 function yMenu() {
+  SCREEN = "yomi"; HANDLER = null; HINTS = []; if (LISTEN) { LISTEN.reset(); LISTEN.cfg.partials = true; LISTEN.cfg.silence = 0.6; }
   app.innerHTML = `
     <h1>ひらがな・カタカナ よみクイズ</h1>
     <section class="card center">
-      <p class="lead">がめんの もじ・ことばを こえに だして よもう。<br>マイクを おして はなす → もういちど おして とめる。</p>
+      <p class="lead">がめんの もじ・ことばを こえに だして よもう。いえたら じどうで つぎへ。</p>
       <div class="modes">
         <button class="mode" data-m="hira1">ひらがな 一文字<small>${SINGLE.hira.length}もじ</small></button>
         <button class="mode" data-m="kata1">カタカナ 一文字<small>${SINGLE.kata.length}もじ</small></button>
@@ -246,7 +337,6 @@ function yMenu() {
     </section>`;
   app.querySelectorAll(".mode").forEach((b) => b.onclick = () => yStart(b.dataset.m));
   document.getElementById("home").onclick = home;
-  preload();
 }
 function yStart(mode) {
   Y.mode = mode;
@@ -254,55 +344,51 @@ function yStart(mode) {
   Y.i = 0; Y.score = 0;
   yRenderQ();
 }
-function yHints() { return MODES[Y.mode].pool().map((x) => x.show); }
 function yRenderQ() {
   const item = Y.list[Y.i];
+  Y.cur = item; Y.active = true;
+  HINTS = MODES[Y.mode].pool().map((x) => x.show);
+  if (LISTEN) { LISTEN.reset(); LISTEN.cfg.partials = true; LISTEN.cfg.silence = 0.6; }
+  HANDLER = yHandle;
   app.innerHTML = `
     <section class="card center">
       <div class="hud"><span class="pill">もんだい ${Y.i + 1} / ${Y.list.length}</span><span class="pill pts">せいかい ${Y.score}</span></div>
       <div class="word ${isKata(item) ? "kata" : ""}">${item.show}</div>
       <p class="say">よんで ください</p>
-      <button class="btn rec" id="mic">マイクを おす（はなす）</button>
-      <p class="status" id="status"></p>
-      <div id="res"></div>
+      <p class="heard">きこえた: <b id="heard">…</b></p>
+      <div id="res"><p class="status" id="msgline">マイクで きいています</p></div>
+      <button class="btn sub" id="skip">つぎへ（とばす）</button>
     </section>`;
-  document.getElementById("mic").onclick = () => yMic(item);
+  document.getElementById("skip").onclick = () => yAdvance();
 }
-async function yMic(item) {
-  const btn = document.getElementById("mic");
-  if (!Y.recording) {
-    try { await getRecognizer(); } catch (e) { setStatus("きき取りの ファイルを よみこめません: " + (e.message || e)); return; }
-    try { await startRec(); } catch (e) { micUnavailable(e, "res"); return; }
-    Y.recording = true; btn.textContent = "おして とめる"; btn.classList.add("on"); setStatus("はなして ください…");
-    return;
+function yHandle(ev) {
+  if (!Y.active) return;
+  const h = document.getElementById("heard");
+  if (h) h.textContent = ev.text || "（まだ なにも きこえていない）";
+  if (ev.text && matchWord(Y.cur, ev.text)) return yCorrect();
+  if (ev.type === "final" && ev.text) {
+    const m = document.getElementById("msgline");
+    if (m) m.textContent = "ちがいます。もういちど どうぞ";
   }
-  Y.recording = false;
-  btn.disabled = true; btn.textContent = "きき取っています…"; setStatus("");
-  const samples = stopRec();
-  let heard = "";
-  try { heard = (await getRecognizer()).recognize(samples, { beam: 1, fillers: false, words: yHints(), wordScore: 2 }).text; }
-  catch (e) { setStatus("きき取りに しっぱい: " + (e.message || e)); btn.disabled = false; btn.textContent = "マイクを おす（はなす）"; btn.classList.remove("on"); return; }
-  const ok = isRight(item, heard);
-  if (ok) Y.score++;
-  btn.remove();
-  yShowResult(ok, heard);
 }
-function yShowResult(ok, heard) {
-  const el = document.getElementById("res");
-  if (!el) return;
-  const last = Y.i + 1 >= Y.list.length;
-  el.innerHTML = `
-    <div class="fb ${ok ? "good" : "bad"}">${ok ? "せいかい！" : "ざんねん… もう一かい よんでみよう"}</div>
-    <p class="heard">きこえた: <b>${heard || "（なにも きこえなかった）"}</b></p>
-    ${ok ? `<button class="btn" id="next">${last ? "けっかを みる" : "つぎへ"}</button>`
-         : `<button class="btn sub" id="again">もういちど</button><button class="btn" id="skip">つぎへ（とばす）</button>`}`;
-  document.getElementById("next")?.addEventListener("click", yNext);
-  document.getElementById("again")?.addEventListener("click", () => yRenderQ());
-  document.getElementById("skip")?.addEventListener("click", yNext);
+function yCorrect() {
+  Y.active = false; Y.score++;
+  const res = document.getElementById("res");
+  if (res) res.innerHTML = `<div class="fb good">せいかい！</div>`;
+  const pts = document.querySelector(".pill.pts");
+  if (pts) pts.textContent = "せいかい " + Y.score;
+  Y.timer = setTimeout(() => { if (SCREEN === "yomi") yAdvance(); }, 1400);
 }
-function yNext() { Y.i++; if (Y.i >= Y.list.length) return yResult(); yRenderQ(); }
+function yAdvance() {
+  clearTimeout(Y.timer);
+  Y.active = false;
+  Y.i++;
+  if (Y.i >= Y.list.length) return yResult();
+  yRenderQ();
+}
 function yResult() {
   const n = Y.list.length;
+  HANDLER = null;
   const msg = Y.score === n ? "かんぺき！ すごい！" : Y.score >= n * 0.7 ? "よくできました！" : Y.score >= n * 0.4 ? "いいかんじ！ もういちど やってみよう" : "つぎは きっと できるよ";
   app.innerHTML = `
     <section class="card center">
@@ -318,9 +404,10 @@ function yResult() {
   document.getElementById("home").onclick = home;
 }
 
-/* ---------- Clock quiz ---------- */
-const C = { level: 1, i: 0, score: 0, cur: null, recording: false };
+/* ---------- Clock quiz: answer by voice; judged when the answer has been said and paused ---------- */
+const C = { level: 1, i: 0, score: 0, cur: null, active: false, timer: null };
 function cMenu() {
+  SCREEN = "clock"; HANDLER = null; HINTS = []; if (LISTEN) { LISTEN.reset(); LISTEN.cfg.partials = false; LISTEN.cfg.silence = 0.9; }
   app.innerHTML = `
     <h1>とけいクイズ</h1>
     <section class="card center">
@@ -335,58 +422,54 @@ function cMenu() {
     </section>`;
   app.querySelectorAll(".lvl").forEach((b) => b.onclick = () => cStart(+b.dataset.l));
   document.getElementById("home").onclick = home;
-  preload();
 }
 function cMake(level) {
   const h = 1 + rnd(12), m = level === 1 ? 0 : level === 2 ? 5 * rnd(12) : rnd(60);
   return { h, m };
 }
-function cStart(level) { C.level = level; C.i = 0; C.score = 0; cRenderQ(false); }
-function cRenderQ(keep) {
-  if (!keep || !C.cur) C.cur = cMake(C.level);
+function cStart(level) { C.level = level; C.i = 0; C.score = 0; cRenderQ(); }
+function cRenderQ() {
+  C.cur = cMake(C.level); C.active = true;
+  if (LISTEN) { LISTEN.reset(); LISTEN.cfg.partials = false; LISTEN.cfg.silence = 0.9; }
+  HANDLER = cHandle;
   app.innerHTML = `
     <section class="card center">
       <div class="hud"><span class="pill">もんだい ${C.i + 1} / ${TOTAL_C}</span><span class="pill pts">せいかい ${C.score}</span></div>
       <div class="clock">${clockSVG(C.cur.h, C.cur.m)}</div>
       <p class="q">なんじ？ こえに だして こたえて ください</p>
-      <button class="btn rec" id="mic">マイクを おす（はなす）</button>
-      <p class="status" id="status"></p>
-      <div id="res"></div>
+      <p class="heard">きこえた: <b id="heard">…</b></p>
+      <div id="res"><p class="status" id="msgline">マイクで きいています</p></div>
+      <button class="btn sub" id="skip">つぎへ（とばす）</button>
     </section>`;
-  document.getElementById("mic").onclick = cMic;
+  document.getElementById("skip").onclick = () => cAdvance();
 }
-async function cMic() {
-  const btn = document.getElementById("mic");
-  if (!C.recording) {
-    try { await getRecognizer(); } catch (e) { setStatus("きき取りの ファイルを よみこめません: " + (e.message || e)); return; }
-    try { await startRec(); } catch (e) { micUnavailable(e, "res"); return; }
-    C.recording = true; btn.textContent = "おして とめる"; btn.classList.add("on"); setStatus("はなして ください…");
-    return;
+function cHandle(ev) {
+  if (!C.active || ev.type !== "final") return;
+  const h = document.getElementById("heard");
+  if (h) h.textContent = ev.text || "（なにも きこえなかった）";
+  if (ev.text && cIsRight(ev.text, C.cur)) return cCorrect();
+  if (ev.text) {
+    const m = document.getElementById("msgline");
+    if (m) m.textContent = "ちがいます。もういちど どうぞ";
   }
-  C.recording = false;
-  btn.disabled = true; btn.textContent = "きき取っています…"; setStatus("");
-  const samples = stopRec();
-  let heard = "";
-  try { heard = (await getRecognizer()).recognize(samples, { beam: 1, fillers: false }).text; }
-  catch (e) { setStatus("きき取りに しっぱい: " + (e.message || e)); btn.disabled = false; btn.textContent = "マイクを おす（はなす）"; btn.classList.remove("on"); return; }
-  const ok = cIsRight(heard, C.cur);
-  if (ok) C.score++;
-  cShowResult(heard, ok);
 }
-function cShowResult(heard, ok) {
-  const last = C.i + 1 >= TOTAL_C;
-  document.getElementById("mic")?.remove();
-  document.getElementById("res").innerHTML = `
-    <div class="fb ${ok ? "good" : "bad"}">${ok ? "せいかい！" : "ざんねん… もういちど こたえてみよう"}</div>
-    <p class="heard">きこえた: <b>${heard || "（なにも きこえなかった）"}</b></p>
-    ${ok ? `<button class="btn" id="next">${last ? "けっかを みる" : "つぎへ"}</button>`
-         : `<button class="btn sub" id="again">もういちど こたえる</button><button class="btn" id="skip">つぎへ（とばす）</button>`}`;
-  document.getElementById("next")?.addEventListener("click", cNext);
-  document.getElementById("again")?.addEventListener("click", () => cRenderQ(true));
-  document.getElementById("skip")?.addEventListener("click", cNext);
+function cCorrect() {
+  C.active = false; C.score++;
+  const res = document.getElementById("res");
+  if (res) res.innerHTML = `<div class="fb good">せいかい！</div>`;
+  const pts = document.querySelector(".pill.pts");
+  if (pts) pts.textContent = "せいかい " + C.score;
+  C.timer = setTimeout(() => { if (SCREEN === "clock") cAdvance(); }, 1400);
 }
-function cNext() { C.i++; if (C.i >= TOTAL_C) return cResult(); cRenderQ(false); }
+function cAdvance() {
+  clearTimeout(C.timer);
+  C.active = false;
+  C.i++;
+  if (C.i >= TOTAL_C) return cResult();
+  cRenderQ();
+}
 function cResult() {
+  HANDLER = null;
   const msg = C.score === TOTAL_C ? "かんぺき！ とけいはかせだよ！" : C.score >= 3 ? "すごい！ その ちょうし！" : "つぎは きっと できるよ";
   app.innerHTML = `
     <section class="card center">
